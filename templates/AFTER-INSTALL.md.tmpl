@@ -1,0 +1,36 @@
+# After-Install Guide for {{DISPLAY_NAME}} on Vision Pro
+
+## 1. Save files (`Documents/root/steam_cloud/`)
+
+Persistent Steam Cloud saves are written atomically to `Documents/root/steam_cloud/` inside `${XROS_BUNDLE_PREFIX}.{{BUNDLE_SUFFIX}}`.
+
+```sh
+# Backup saves
+source local/env.sh
+xcrun devicectl device copy from \
+  --device "$VXRT_DEVICE_ID" \
+  --domain-type appDataContainer \
+  --domain-identifier "${XROS_BUNDLE_PREFIX}.{{BUNDLE_SUFFIX}}" \
+  --source Documents/root/steam_cloud \
+  --destination ./{{SLUG}}_saves_backup
+```
+
+## 2. Pre-compiling Metal shaders
+
+```sh
+source local/env.sh
+mkdir -p build/private/{{SLUG}}/shadercache_xros/pending
+xcrun devicectl device copy from \
+  --device "$VXRT_DEVICE_ID" \
+  --domain-type appDataContainer \
+  --domain-identifier "${XROS_BUNDLE_PREFIX}.{{BUNDLE_SUFFIX}}" \
+  --source Documents/shadercache/pending \
+  --destination build/private/{{SLUG}}/shadercache_xros/pending
+./tools/shadercache_fill.sh build/private/{{SLUG}}/shadercache_xros xros
+```
+
+## 3. Pulling logs from Vision Pro
+
+```sh
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh logs
+```

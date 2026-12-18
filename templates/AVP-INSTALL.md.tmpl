@@ -1,0 +1,54 @@
+# Installing {{DISPLAY_NAME}} on Apple Vision Pro
+
+See [README.md](README.md) for overview, [AFTER-INSTALL.md](AFTER-INSTALL.md) for saves and diagnostics, and [docs/MANUAL_PORTING_GUIDE.md](docs/MANUAL_PORTING_GUIDE.md) for manual instructions.
+
+## Build and install
+
+```sh
+# 1. Create private local/env.sh (fill in XROS_TEAM_ID, XROS_BUNDLE_PREFIX, VXRT_DEVICE_ID, {{ENV_VAR}})
+mkdir -p local && cp local.example.sh local/env.sh
+set -a && source local/env.sh && set +a
+
+# 2. Install repo-local Rust toolchain and stage PE binaries
+./tools/setup_rust.sh
+mkdir -p build/private/{{SLUG}}/inputs
+{{STAGE_COMMANDS}}
+
+# 3. AOT-compile {{EXE_NAME}} and its {{DLL_COUNT}} companion DLLs into visionOS frameworks
+python3 tools/skyrim_aot_pipeline.py \
+  --config tools/{{SLUG}}_aot.json \
+  --out build/private/{{SLUG}}/aot-xros \
+  --target xros --build
+mkdir -p VXRuntime/build/xros-xrizer-fixture
+ln -sfn "$PWD/build/private/{{SLUG}}/aot-xros/game_fw" VXRuntime/build/xros-xrizer-fixture/game_fw
+
+# 4. Build, verify codesign, and install onto Apple Vision Pro
+make -C VXRuntime -j8 xros-app \
+  XROS_SDK=xros \
+  XROS_XRIZER_GAME=1 \
+  XROS_FIXTURE_BUNDLE_ID="${XROS_BUNDLE_PREFIX}.{{BUNDLE_SUFFIX}}" \
+  XROS_DISPLAY_NAME="{{DISPLAY_NAME}}" \
+  XROS_DEFAULT_LAUNCH="-game {{SLUG}} -xrizer -immersive" \
+  XROS_GAME_CONFIG="$PWD/ports/{{SLUG}}/game.json" \
+  XROS_GAME_FW="$PWD/build/private/{{SLUG}}/aot-xros/game_fw" \
+  XROS_SHADER_SET="$PWD/build/private/{{SLUG}}/shadercache_xros" \
+  XROS_EXTRA_APP_FLAGS="VXRT_FOVEATION_DEFAULT=1 VXRT_RENDER_QUALITY_DEFAULT=0.50 VXRT_BASE_RESOLUTION_DEFAULT=2048"
+
+APP="VXRuntime/build/xros-xrizer-fixture/derived/Build/Products/Debug-xros/VXRuntimeHost.app"
+codesign --verify --deep --strict "$APP"
+xcrun devicectl --timeout 180 device install app --device "$VXRT_DEVICE_ID" "$APP"
+```
+
+## Copy game data to Vision Pro
+
+```sh
+source local/env.sh
+xcrun devicectl --timeout 3600 device copy to \
+  --device "$VXRT_DEVICE_ID" \
+  --domain-type appDataContainer \
+  --domain-identifier "${XROS_BUNDLE_PREFIX}.{{BUNDLE_SUFFIX}}" \
+  --source "${{ENV_VAR}}" \
+  --destination Documents/root/{{CONTAINER_DIR}}
+```
+
+> **CRITICAL:** Never pass `--remove-existing-content true` to `xcrun devicectl device copy to`.

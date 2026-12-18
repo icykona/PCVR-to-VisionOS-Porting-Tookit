@@ -1,0 +1,35 @@
+# {{DISPLAY_NAME}} (`{{SLUG}}`) — Native Darwin / Apple Vision Pro Port
+
+## Start here
+
+Runs 64-bit Windows **{{DISPLAY_NAME}}** (`{{EXE_REL}}`, Steam AppID `{{STEAM_APPID}}`, {{VR_API}}) natively and standalone on Apple Vision Pro (`<XROS_BUNDLE_PREFIX>.{{BUNDLE_SUFFIX}}`, display name `{{DISPLAY_NAME}}`) using `VXRuntime`, `xrizer`, and `klepton_openxr`.
+
+See [docs/MANUAL_PORTING_GUIDE.md](docs/MANUAL_PORTING_GUIDE.md), [AVP-INSTALL.md](AVP-INSTALL.md), [AFTER-INSTALL.md](AFTER-INSTALL.md), and [.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md).
+
+> **CRITICAL CONTAINER RULE:**
+> **NEVER pass `--remove-existing-content true` to `xcrun devicectl device copy to`.** It wipes `Documents/root/{{CONTAINER_DIR}}`, overlays, and `Documents/root/steam_cloud/` saves.
+
+## Key files
+
+- Launcher manifest: [ports/{{SLUG}}/game.json](ports/{{SLUG}}/game.json) (embedded as `bundle/game.json` via `XROS_GAME_CONFIG`)
+- AOT config: [tools/{{SLUG}}_aot.json](tools/{{SLUG}}_aot.json) ({{DLL_COUNT}} companion DLLs)
+- Build helper: [ports/{{SLUG}}/BUILD_COMMANDS.sh](ports/{{SLUG}}/BUILD_COMMANDS.sh)
+- Private env: git-ignored `local/env.sh` (`XROS_TEAM_ID`, `XROS_BUNDLE_PREFIX`, `VXRT_DEVICE_ID`, `{{ENV_VAR}}`, `SKYRIM_ASSET_ROOT="${{ENV_VAR}}"`)
+
+## Invariants & verification
+
+- Strict AOT on visionOS (no JIT). Use `WINAPI` and `VX_RETURN_ADDRESS()` in guest-callable C/ObjC functions.
+- Use `xcrun objdump` (not `llvm-objdump`); exclude `VXRuntime/build/` when grepping.
+- Preserve existing game launchers in `VXRuntime/xros/app/Sources/main.m`.
+- Preserve M2 display defaults: `VXRT_FOVEATION_DEFAULT=1 VXRT_RENDER_QUALITY_DEFAULT=0.50 VXRT_BASE_RESOLUTION_DEFAULT=2048`.
+- Never commit `local/`, `build/private/`, personal Team IDs/UDIDs/paths, or game files.
+
+```sh
+./third_party/klepton_openxr/build-test.sh
+XROS_PROBE_SDK=xros ./VXRuntime/tests/test_xrizer_xros_static_link.sh
+make -C VXRuntime -j8 build/vxrt build/vxrt-aot aot-jump-bound-check xros-settings-check xros-prune-check native-vr-unit-check
+./tests/portability_check.sh < /dev/null
+python3 tools/vxrt_agents.py check
+```
+
+`AGENTS.md` is the instruction source. After editing it, run `python3 tools/vxrt_agents.py sync` and `python3 tools/vxrt_agents.py check`.

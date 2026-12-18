@@ -1,0 +1,43 @@
+# {{DISPLAY_NAME}} on Apple Vision Pro
+
+This project runs the 64-bit Windows PC version of **{{DISPLAY_NAME}}** (`{{EXE_REL}}`, {{VR_API}} via `VXRuntime`) **natively and standalone on Apple Vision Pro**—no PC streaming, no external SteamVR, and no Mac connection required while playing.
+
+You must supply your own legal Windows PC copy of *{{DISPLAY_NAME}}*. This repository contains only the runtime, translation tooling, and build scripts—no commercial game assets or binaries are included or redistributed.
+
+---
+
+## Requirements
+
+- Your own Windows x64 PC copy of **{{DISPLAY_NAME}}**
+- Apple-silicon Mac with Xcode 26 + visionOS SDK installed
+- **Paid Apple Developer account** (required for Increased Memory Limit and Extended Virtual Addressing entitlements)
+- Apple Vision Pro in Developer Mode paired with Xcode, plus **two PlayStation VR2 Sense controllers**
+- Homebrew tools: `brew install xcodegen python mingw-w64`
+
+---
+
+## Setup, Build & Deploy
+
+See [AVP-INSTALL.md](AVP-INSTALL.md) for the install checklist, [AFTER-INSTALL.md](AFTER-INSTALL.md) for save management and diagnostics, [docs/MANUAL_PORTING_GUIDE.md](docs/MANUAL_PORTING_GUIDE.md) for the full manual porting guide, and [AGENTS.md](AGENTS.md) for developer notes.
+
+```sh
+# 1. Configure private local/env.sh
+mkdir -p local && cp local.example.sh local/env.sh
+set -a && source local/env.sh && set +a
+
+# 2. One-time local Rust toolchain + stage game PE binaries + AOT compile + build + install
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh toolchain
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh stage
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh aot
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh app
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh install
+
+# 3. Copy Windows game data into Documents/root/{{CONTAINER_DIR}} (never use --remove-existing-content true)
+sh ports/{{SLUG}}/BUILD_COMMANDS.sh copy-data
+```
+
+---
+
+## Credits & Licensing
+
+Built from **VisionPort Template** (`VXRuntime`, `xrizer`, `klepton_openxr`). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete license notices. All game trademarks belong to their respective owners.

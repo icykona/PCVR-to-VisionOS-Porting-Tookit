@@ -1,0 +1,28 @@
+{
+  "_comment": "Reference game.json manifest embedded into bundle/game.json via XROS_GAME_CONFIG=ports/<slug>/game.json",
+  "slug": "mygame",
+  "display_name": "My Game VR",
+  "dir": "MyGame",
+  "exe": "MyGame.exe",
+  "workdir": "",
+  "args": [
+    "-vr",
+    "-skip_intro"
+  ],
+  "steam_appid": "0",
+  "steam_stub": true,
+  "openxr_direct": false,
+  "dll_dirs": [],
+  "env": {
+    "VXRT_RENDER_SCALE": "0.75",
+    "VXRT_OVERSCAN": "0.08",
+    "VXRT_SHARPEN": "0.25",
+    "VXRT_REPROJ_FILTER": "bilinear",
+    "VXRT_VISMASK": "off",
+    "VXRT_MSAA_MAX": "4",
+    "VXRT_MAX_ANISOTROPY": "8",
+    "VXRT_GPU_BUDGET_MB": "3072",
+    "VXRT_STAGE_EYE_HEIGHT": "1.55",
+    "VXRT_AUDIO_MIN_MS": "120"
+  }
+}

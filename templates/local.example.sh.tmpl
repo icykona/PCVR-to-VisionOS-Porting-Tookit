@@ -1,0 +1,10 @@
+# Template for your personal settings. Copy it:   mkdir -p local && cp local.example.sh local/env.sh
+# local/ is git-ignored: nothing in it is ever committed.
+export XROS_TEAM_ID=ABCDE12345                      # 10 characters: developer.apple.com > Membership, or Xcode > Settings > Accounts
+export XROS_BUNDLE_PREFIX=com.yourname.{{SLUG}}vr   # your reverse-DNS prefix; the app becomes <prefix>.{{BUNDLE_SUFFIX}}
+export VXRT_DEVICE_ID=00000000-0000-0000-0000-000000000000   # your Vision Pro: `xcrun devicectl list devices` (Identifier column)
+export XROS_ALLOW_PROVISIONING=1                    # first build with a new bundle id: lets Xcode create the App ID
+
+# --- Your own {{DISPLAY_NAME}} install (REQUIRED) --------------------------------------------------------------------
+export {{ENV_VAR}}="$HOME/path/to/steamapps/common/{{CONTAINER_DIR}}"
+export SKYRIM_ASSET_ROOT="${{ENV_VAR}}"             # used as ${SKYRIM_ASSET_ROOT} by tools/{{SLUG}}_aot.json
