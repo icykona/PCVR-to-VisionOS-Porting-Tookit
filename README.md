@@ -23,7 +23,7 @@ It consolidates the full battle-tested runtime, compiler, VR bridge, audio/threa
   - [tools/new_game_port.py](tools/new_game_port.py) — Scaffolds `tools/<slug>_aot.json`, `ports/<slug>/game.json`, `ports/<slug>/BUILD_COMMANDS.sh`, optional app icon, and game-specific docs.
   - [tools/make_avp_icon.py](tools/make_avp_icon.py) — Builds 3-layer `1024×1024` visionOS `AppIcon.solidimagestack` icons from any logo PNG.
   - [tools/export_github.sh](tools/export_github.sh) — Exports a clean, audited, production-safe GitHub repo (strips `local/`, `build/`, secrets, and binaries).
-- **Built-in Antigravity Skill ([.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md)):** Teaches Antigravity (and compatible AI coding agents) the complete 8-phase Vision Pro porting, debugging, shader-caching, and release workflow.
+- **Cross-AI Porting Skill ([.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md)):** Compatible with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, **Gemini CLI**, and **GitHub Copilot** — synced from a single canonical source via `tools/vxrt_agents.py`.
 
 ---
 
@@ -101,10 +101,27 @@ sh ports/mygame/BUILD_COMMANDS.sh logs
 | [AVP-INSTALL.md](AVP-INSTALL.md) | End-to-end build, signing, and Vision Pro installation checklist |
 | [AFTER-INSTALL.md](AFTER-INSTALL.md) | Game data staging, `Documents/root/steam_cloud/` save backups, shader cache updates, and diagnostics |
 | [AGENTS.md](AGENTS.md) | Developer & AI agent invariants, ABI rules, and verification commands |
-| [.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md) | Antigravity porting skill & debugging cookbook |
+| [.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md) | Cross-AI porting skill & debugging cookbook (Antigravity, Codex, Claude Code, Cursor, Gemini CLI, Copilot) |
 | [examples/payday2_aot.example.json](examples/payday2_aot.example.json) | Real-world AOT config reference (PAYDAY 2 VR) |
 | [examples/game.example.json](examples/game.example.json) | Reference `bundle/game.json` launcher manifest |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Complete upstream, GPL/LGPL, MIT, and Apache license notices |
+
+---
+
+## AI Coding Agent Support (Claude Code, Codex, Antigravity, Cursor, Gemini CLI, Copilot)
+
+All porting skills and slash commands are authored once under `.agents/` and kept in sync across every major AI coding agent via `python3 tools/vxrt_agents.py sync`:
+
+| AI Agent | Skills Path | Commands / Rules / MCP | How to Invoke |
+| --- | --- | --- | --- |
+| **Antigravity** | `.agents/skills/visionport/` | `AGENTS.md` | Automatic on PC VR → Vision Pro tasks |
+| **OpenAI Codex** | `.agents/skills/visionport/` | `AGENTS.md`, `.codex/config.toml` | `$visionport` or automatic |
+| **Claude Code** | `.claude/skills/visionport/` *(mirrored)* | `CLAUDE.md`, `.claude/commands/visionport.md`, `.mcp.json` | `/visionport` or automatic |
+| **Cursor** | `.agents/skills/visionport/` | `.cursor/rules/vxrt.mdc`, `.cursor/commands/visionport.md`, `.cursor/mcp.json` | `/visionport` or automatic |
+| **Gemini CLI** | `.agents/skills/visionport/` | `.gemini/commands/visionport.toml`, `.gemini/settings.json` | `/visionport` or automatic |
+| **GitHub Copilot** | `.agents/skills/visionport/` | `.github/copilot-instructions.md` | Automatic |
+
+After editing any file under `.agents/skills/`, `.agents/commands/`, `AGENTS.md`, or `.mcp.json`, run `python3 tools/vxrt_agents.py sync` and verify with `python3 tools/vxrt_agents.py check`.
 
 ---
 

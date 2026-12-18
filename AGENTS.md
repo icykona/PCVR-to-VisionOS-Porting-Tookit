@@ -5,7 +5,7 @@
 This repository is the standalone **VisionPort Template** for porting 64-bit Windows PC VR games (Direct3D 11/12 + OpenVR via `xrizer` -> `klepton_openxr`, or direct OpenXR via `openxr_guest_bridge.m` -> `klepton_openxr`) to run natively and standalone on **Apple Vision Pro (`xros`)** under strict ahead-of-time (AOT) compilation with zero JIT.
 
 - **Complete manual porting guide (reproducible by hand):** [docs/MANUAL_PORTING_GUIDE.md](docs/MANUAL_PORTING_GUIDE.md)
-- **Antigravity / AI porting skill:** [.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md)
+- **Cross-AI porting skill (Antigravity, Codex, Claude Code, Cursor, Gemini CLI, Copilot):** [.agents/skills/visionport/SKILL.md](.agents/skills/visionport/SKILL.md) (mirrored to `.claude/skills/visionport/SKILL.md` by `python3 tools/vxrt_agents.py sync`; slash command `/visionport` via `.agents/commands/visionport.md`)
 - **Install & post-install guides:** [AVP-INSTALL.md](AVP-INSTALL.md), [AFTER-INSTALL.md](AFTER-INSTALL.md)
 - **Porting tools:** `tools/pe_triage.py`, `tools/new_game_port.py`, `tools/make_avp_icon.py`, `tools/export_github.sh`, `tools/skyrim_aot_pipeline.py`, `tools/shadercache_fill.sh`, `tools/setup_rust.sh`
 
